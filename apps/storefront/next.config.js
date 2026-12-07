@@ -13,11 +13,21 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  */
 const nextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
   async headers() {
     return [
       {
         source: "/:path*",
-        headers: [{ key: "Link", value: '</.well-known/ucp>; rel="ucp"' }],
+        headers: [
+          { key: "Link", value: '</.well-known/ucp>; rel="ucp"' },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          {
+            key: "Permissions-Policy",
+            value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
       },
       {
         source: "/:countryCode/products/:handle",
@@ -40,14 +50,10 @@ const nextConfig = {
       ],
     }
   },
-  logging: {
-    fetches: {
-      fullUrl: true,
-    },
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  logging:
+    process.env.NODE_ENV === "development"
+      ? { fetches: { fullUrl: false } }
+      : {},
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -62,6 +68,10 @@ const nextConfig = {
       {
         protocol: "https",
         hostname: "*.s3.amazonaws.com",
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
       ...(S3_HOSTNAME && S3_PATHNAME
         ? [

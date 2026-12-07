@@ -58,14 +58,21 @@ module.exports = {
         "3xl": "2rem",
       },
       fontFamily: {
+        serif: [
+          "var(--font-serif)",
+          "'Cormorant Garamond'",
+          "Playfair Display",
+          "Georgia",
+          "serif",
+        ],
         sans: [
+          "var(--font-sans)",
+          "'Plus Jakarta Sans'",
           "Inter",
           "-apple-system",
           "BlinkMacSystemFont",
           "Segoe UI",
           "Roboto",
-          "Helvetica Neue",
-          "Ubuntu",
           "sans-serif",
         ],
       },

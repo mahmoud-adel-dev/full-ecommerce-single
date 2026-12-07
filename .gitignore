@@ -38,6 +38,12 @@ yarn-error.log*
 **/.env.development.local
 **/.env.test.local
 **/.env.production.local
+**/.env.*
+!**/.env.template
+!**/.env.*.template
+!**/.env.*.example
+**/*.env
+!**/*.env.example
 
 # Turbo
 .turbo

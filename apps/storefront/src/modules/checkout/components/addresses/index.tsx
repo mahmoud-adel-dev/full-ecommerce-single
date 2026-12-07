@@ -40,25 +40,25 @@ const Addresses = ({
   const [message, formAction] = useActionState(setAddresses, null)
 
   return (
-    <div className="bg-white">
+    <div className="bg-white p-6 sm:p-8 border border-stone-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.02)]">
       <div className="flex flex-row items-center justify-between mb-6">
-        <Heading
-          level="h2"
-          className="flex flex-row text-3xl-regular gap-x-2 items-baseline"
-        >
-          Shipping Address
-          {!isOpen && <CheckCircleSolid />}
-        </Heading>
+        <div className="flex items-center gap-3">
+          <span className="w-7 h-7 rounded-full bg-[#0e0e11] text-[#f3e8cf] text-xs font-mono font-medium flex items-center justify-center shrink-0">
+            01
+          </span>
+          <h2 className="font-serif-luxury text-2xl text-stone-900 font-light flex items-center gap-2">
+            Shipping Address
+            {!isOpen && <CheckCircleSolid className="text-emerald-600" />}
+          </h2>
+        </div>
         {!isOpen && cart?.shipping_address && (
-          <Text>
-            <button
-              onClick={handleEdit}
-              className="text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
-              data-testid="edit-address-button"
-            >
-              Edit
-            </button>
-          </Text>
+          <button
+            onClick={handleEdit}
+            className="text-xs uppercase tracking-[0.16em] font-semibold text-[#98784d] hover:text-[#0e0e11] transition-colors"
+            data-testid="edit-address-button"
+          >
+            Edit
+          </button>
         )}
       </div>
       {isOpen ? (
@@ -176,7 +176,6 @@ const Addresses = ({
           </div>
         </div>
       )}
-      <Divider className="mt-8" />
     </div>
   )
 }

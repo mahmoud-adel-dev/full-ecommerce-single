@@ -57,19 +57,15 @@ const DiscountCode: React.FC<DiscountCodeProps> = ({ cart }) => {
     <div className="w-full bg-white flex flex-col">
       <div className="txt-medium">
         <form action={(a) => addPromotionCode(a)} className="w-full mb-5">
-          <Label className="flex gap-x-1 my-2 items-center">
+          <Label className="flex gap-x-1 my-1 items-center">
             <button
               onClick={() => setIsOpen(!isOpen)}
               type="button"
-              className="txt-medium text-ui-fg-interactive hover:text-ui-fg-interactive-hover"
+              className="text-xs uppercase tracking-[0.16em] font-medium text-[#98784d] hover:text-[#0e0e11] transition-colors flex items-center gap-1.5"
               data-testid="add-discount-button"
             >
-              Add Promotion Code(s)
+              <span>{isOpen ? "− Close Voucher Code" : "+ Add Maison Atelier VIP / Voucher Code"}</span>
             </button>
-
-            {/* <Tooltip content="You can add multiple promotion codes">
-              <InformationCircleSolid color="var(--fg-muted)" />
-            </Tooltip> */}
           </Label>
 
           {isOpen && (

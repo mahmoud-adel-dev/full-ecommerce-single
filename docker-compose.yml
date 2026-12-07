@@ -1,0 +1,92 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dtc_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.compose}
+      POSTGRES_DB: medusa-dtc-starter
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d medusa-dtc-starter"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: dtc_redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.compose}
+    command:
+      - sh
+      - -c
+      - exec redis-server --appendonly yes --appendfsync everysec --requirepass "$${REDIS_PASSWORD}"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    container_name: dtc_backend
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env.compose}@postgres:5432/medusa-dtc-starter
+      REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.compose}@redis:6379/0
+      EVENTS_REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.compose}@redis:6379/1
+      WORKFLOW_REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.compose}@redis:6379/2
+      LOCKING_REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.compose}@redis:6379/3
+      CACHE_REDIS_URL: redis://:${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.compose}@redis:6379/4
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.compose}
+      COOKIE_SECRET: ${COOKIE_SECRET:?Set COOKIE_SECRET in .env.compose}
+      STORE_CORS: http://localhost:8000
+      ADMIN_CORS: http://localhost:9000
+      AUTH_CORS: http://localhost:8000,http://localhost:9000
+      MEDUSA_FF_CACHING: "true"
+      MEDUSA_DISABLE_TELEMETRY: "true"
+      MEDUSA_FF_ANALYTICS: "false"
+    ports:
+      - "9000:9000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  storefront:
+    container_name: dtc_storefront
+    build:
+      context: .
+      dockerfile: apps/storefront/Dockerfile
+    environment:
+      NODE_ENV: development
+      NEXT_PUBLIC_MEDUSA_BACKEND_URL: http://localhost:9000
+      MEDUSA_BACKEND_URL: http://backend:9000
+      NEXT_PUBLIC_BASE_URL: http://localhost:8000
+      NEXT_PUBLIC_DEFAULT_REGION: dk
+      NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY: pk_1069147c7137541235000cbb422d4cdbcd8334d42341992ac5203afff5eda8ef
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "8000:8000"
+    depends_on:
+      backend:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

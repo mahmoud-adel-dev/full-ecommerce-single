@@ -2,14 +2,19 @@ import { Metadata } from "next"
 
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
+import LuxuryFeatures from "@modules/home/components/luxury-features"
+import CollectionShowcase from "@modules/home/components/collection-showcase"
+import BrandStory from "@modules/home/components/brand-story"
+import PressAcclaim from "@modules/home/components/press-acclaim"
+import NewsletterClub from "@modules/home/components/newsletter-club"
 import { listCollections } from "@lib/data/collections"
 import { getRegion, listRegions } from "@lib/data/regions"
 import { toJsonLd } from "@lib/util/product-structured-data"
 import { getSiteOrigin, listCountryCodes, STORE_NAME } from "@lib/util/site"
 import { buildRegionsReturnPolicies } from "@lib/util/store-policies"
 
-export const dynamic = "force-static"
-export const revalidate = 60
+export const dynamic = "force-dynamic"
+export const revalidate = 0
 
 export async function generateMetadata(props: {
   params: Promise<{ countryCode: string }>
@@ -18,9 +23,9 @@ export async function generateMetadata(props: {
   const [origin, regions] = await Promise.all([getSiteOrigin(), listRegions()])
 
   return {
-    title: "Medusa Next.js Starter Template",
+    title: `${STORE_NAME} | Haute Couture & Sartorial Atelier`,
     description:
-      "A performant frontend ecommerce starter template with Next.js 16 and Medusa.",
+      "Discover timeless quiet luxury, artisanal Italian tailoring, and foundational capsules crafted for the discerning.",
     alternates: {
       canonical: `${origin}/${countryCode}`,
       languages: {
@@ -49,7 +54,7 @@ export default async function Home(props: {
     fields: "id, handle, title",
   })
 
-  if (!collections || !region) {
+  if (!region) {
     return null
   }
 
@@ -88,12 +93,34 @@ export default async function Home(props: {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: toJsonLd(structuredData) }}
       />
+      {/* 1. Cinematic Haute Couture Hero */}
       <Hero />
-      <div className="py-12">
-        <ul className="flex flex-col gap-x-6">
-          <FeaturedProducts collections={collections} region={region} />
-        </ul>
-      </div>
+
+      {/* 2. The Four Pillars of Luxury */}
+      <LuxuryFeatures />
+
+      {/* 3. Curated Wardrobe & Seasonal Capsules Grid */}
+      {collections && collections.length > 0 && (
+        <CollectionShowcase collections={collections} />
+      )}
+
+      {/* 4. Atelier Product Rails */}
+      {collections && collections.length > 0 && (
+        <div className="bg-[#faf9f7]">
+          <ul className="flex flex-col">
+            <FeaturedProducts collections={collections} region={region} />
+          </ul>
+        </div>
+      )}
+
+      {/* 5. The Maison Atelier Story & Philosophy */}
+      <BrandStory />
+
+      {/* 6. Critical Press Acclaim */}
+      <PressAcclaim />
+
+      {/* 7. The Private Salon / VIP Atelier Club */}
+      <NewsletterClub />
     </>
   )
 }

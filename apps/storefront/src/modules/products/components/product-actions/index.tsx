@@ -182,15 +182,22 @@ export default function ProductActions({
           <ProductPrice product={product} variant={selectedVariant} />
 
           {selectedVariant && isValidVariant && (
-            <p
-              className="text-small-regular text-ui-fg-subtle"
-              data-testid="product-availability"
-            >
-              {inStock ? "In stock" : "Out of stock"}
-            </p>
+            <div className="flex items-center gap-2 py-1 text-xs">
+              <span
+                className={`w-2 h-2 rounded-full ${
+                  inStock ? "bg-emerald-600 animate-pulse" : "bg-stone-300"
+                }`}
+              />
+              <span
+                className={inStock ? "text-stone-800 font-medium" : "text-stone-400"}
+                data-testid="product-availability"
+              >
+                {inStock ? "In stock — Atelier Milan Ready to Dispatch" : "Currently Out of Stock"}
+              </span>
+            </div>
           )}
 
-          <Button
+          <button
             type="submit"
             disabled={
               !inStock ||
@@ -199,17 +206,46 @@ export default function ProductActions({
               isAdding ||
               !isValidVariant
             }
-            variant="primary"
-            className="w-full h-10"
-            isLoading={isAdding}
+            className={`w-full py-4 px-6 text-xs font-semibold tracking-[0.2em] uppercase transition-all duration-300 shadow-[0_4px_20px_rgba(0,0,0,0.12)] flex items-center justify-center gap-2.5 mt-2 ${
+              !inStock || !selectedVariant || !isValidVariant
+                ? "bg-stone-200 text-stone-400 cursor-not-allowed"
+                : "bg-[#0e0e11] text-[#fbfaf8] hover:bg-[#27272f] hover:shadow-[0_6px_25px_rgba(0,0,0,0.2)] active:scale-[0.99]"
+            }`}
             data-testid="add-product-button"
           >
-            {!selectedVariant
-              ? "Select variant"
-              : !inStock || !isValidVariant
-              ? "Out of stock"
-              : "Add to cart"}
-          </Button>
+            {isAdding ? (
+              <span className="inline-flex items-center gap-2">
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Adding to Atelier Bag...
+              </span>
+            ) : !selectedVariant ? (
+              "Select Size & Color"
+            ) : !inStock || !isValidVariant ? (
+              "Out of Stock"
+            ) : (
+              "Add To Atelier Bag"
+            )}
+          </button>
+
+          {/* Maison Guarantees */}
+          <div className="mt-4 pt-4 border-t border-stone-200/80 grid grid-cols-2 gap-3 text-[11px] text-stone-600">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[#c5a880] text-sm">✦</span>
+              <span>Complimentary Delivery</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[#c5a880] text-sm">✦</span>
+              <span>30-Day Atelier Return</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[#c5a880] text-sm">✦</span>
+              <span>Signature Keepsake Box</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-[#c5a880] text-sm">✦</span>
+              <span>Florence Mastercrafted</span>
+            </div>
+          </div>
         </form>
         <MobileActions
           product={product}
